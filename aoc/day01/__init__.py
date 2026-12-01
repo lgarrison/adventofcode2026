@@ -1,12 +1,17 @@
 # day 01
 
+from collections import Counter
+from math import prod
+
 
 def part1(lines: list[str]) -> int:
-    return 0
+    c = Counter(int(line) for line in lines)
+    return prod(v for v, _ in c.most_common(3))
 
 
 def part2(lines: list[str]) -> int:
-    return 0
+    c = Counter(int(line) for line in lines)
+    return prod(v for v, _ in c.most_common()[-3:])
 
 
 EXAMPLES = [
@@ -35,6 +40,6 @@ EXAMPLES = [
 76
 """,
         186276,
-        None,
+        193050,
     ),
 ]
