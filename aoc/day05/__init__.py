@@ -3,16 +3,16 @@
 import re
 
 
-def parse_buttons(line: str) -> set:
+def parse_buttons(line: str) -> list:
     buttons = set()
     for s in line.split():
-        if m := re.match(r'\[(\d)\]', s):
+        if m := re.match(r'\[(\d+)\]', s):
             buttons.add(lambda d, m=m: (d if d != '0' else '') + m[1])
-        elif m := re.match(r'\[\*(\d)\]', s):
+        elif m := re.match(r'\[\*(\d+)\]', s):
             buttons.add(lambda d, m=m: str(int(d) * int(m[1])))
-        elif m := re.match(r'\[/(\d)\]', s):
+        elif m := re.match(r'\[/(\d+)\]', s):
             buttons.add(lambda d, m=m: str(int(d) // int(m[1])))
-        elif m := re.match(r'\[(\d)->(\d)\]', s):
+        elif m := re.match(r'\[(\d+)->(\d+)\]', s):
             buttons.add(lambda d, m=m: d.replace(m[1], m[2]))
         elif m := re.match(r'\[oct\]', s):
             buttons.add(lambda d, m=m: oct(int(d))[2:])
@@ -21,22 +21,21 @@ def parse_buttons(line: str) -> set:
         else:
             raise ValueError(s)
 
-    buttons = {lambda d, b=b: v if len(v := b(d)) <= 4 else d for b in buttons}
+    buttons = [lambda d, b=b: v if len(v := b(d)) <= 4 else d for b in buttons]
 
     return buttons
 
 
-def visit(start: str, n: int | None, buttons: set) -> int:
-    visited = set()
+def visit(start: str, n: int | None, buttons: list) -> int:
     queue = [(start, 0)]
+    visited = set(queue)
 
     while queue:
         state, depth = queue.pop()
-        visited.add((state, depth))
         if depth == n:
             continue
         for b in buttons:
-            nxt = (b(state), depth + 1 if n else 0)
+            nxt = (b(state), depth + 1 if n is not None else 0)
             if nxt not in visited:
                 queue.append(nxt)
                 visited.add(nxt)
