@@ -2,11 +2,15 @@ import argparse
 import importlib
 from importlib.resources import files
 
+import aoc
+
 parser = argparse.ArgumentParser()
 parser.add_argument('day', type=int)
 parser.add_argument('--test', '-t', action='store_true')
 
 args = parser.parse_args()
+
+aoc.TEST = args.test
 
 day_name = f'day{args.day:02d}'
 day_module = importlib.import_module('.' + day_name, __package__)
