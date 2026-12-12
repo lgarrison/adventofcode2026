@@ -30,9 +30,9 @@ class Range:
         )
 
     def __isub__(self, right: int) -> Self:
-        if self.start:
+        if self.start is not None:
             self.start -= right
-        if self.stop:
+        if self.stop is not None:
             self.stop -= right
         return self
 
@@ -78,6 +78,12 @@ class Range:
             # Can't be represented by a single range
             return None
 
+    def __bool__(self) -> bool:
+        try:
+            return len(self) > 0
+        except ValueError:
+            return False
+
 
 def condrange(parts) -> Range:
     term = int(parts[3])
@@ -88,18 +94,18 @@ def condrange(parts) -> Range:
 
 
 def merge_ranges(ranges: list[Range]) -> list[Range]:
+    ranges = sorted(ranges, key=lambda r: r.start if r.start is not None else -inf)
 
-    i = 0
+    i = 1
     while i < len(ranges):
-        j = i + 1
-        while j < len(ranges):
-            merged = ranges[i] | ranges[j]
-            if merged:
-                del ranges[j]
-                ranges[i] = merged
-            else:
-                j += 1
-        i += 1
+        laststop, thisstart = ranges[i - 1].stop, ranges[i].start
+        if laststop is None or (thisstart is not None and thisstart <= laststop):
+            merged = ranges[i - 1] | ranges[i]
+            assert merged
+            ranges[i - 1] = merged
+            del ranges[i]
+        else:
+            i += 1
 
     return ranges
 
